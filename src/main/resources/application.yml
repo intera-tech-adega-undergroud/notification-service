@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: notification-service
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/adega_underground}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:adega_admin}
+    password: ${RABBITMQ_PASSWORD}
+    virtual-host: ${RABBITMQ_VHOST:adega}
+    listener:
+      simple:
+        # O container confirma (ack) a mensagem só depois que o listener termina sem erro.
+        acknowledge-mode: auto
+        # Rejeição não volta para a fila: vai para a DLX/DLQ configurada na fila.
+        default-requeue-rejected: false
+        prefetch: 10
+        retry:
+          enabled: false
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${GMAIL_USERNAME:}
+    password: ${GMAIL_APP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+notification:
+  timezone: America/Sao_Paulo
+  email:
+    # stub (padrão: só loga) | gmail (envio real)
+    provider: ${NOTIFICATION_EMAIL_PROVIDER:stub}
+    from: ${GMAIL_USERNAME:}
+    board-recipients: ${NOTIFICATION_BOARD_RECIPIENTS:diretoria@adegaunderground.com}
+  retry:
+    delay: ${NOTIFICATION_RETRY_DELAY:30s}
+    max-attempts: ${NOTIFICATION_RETRY_MAX_ATTEMPTS:3}
